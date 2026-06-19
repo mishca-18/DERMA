@@ -2,6 +2,8 @@ import React, { useEffect, useState, createElement, Component } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useStore } from "../store/useStore";
 import PdfViewer from "../components/PdfViewer";
+import DocxViewer from "../components/DocxViewer";
+import ExcelViewer from "../components/ExcelViewer";
 import {
   ArrowLeft,
   Download,
@@ -19,6 +21,7 @@ export function Viewer() {
   const { files, incrementDownload } = useStore();
   const [zoom, setZoom] = useState(100);
   const [isLoading, setIsLoading] = useState(true);
+
   const file = files.find((f) => f.id === fileId);
   useEffect(() => {
     if (!file) {
@@ -52,6 +55,11 @@ export function Viewer() {
     file.fileName.endsWith(".txt");
   const isImage = file.fileType.startsWith("image/");
   const isPDF = file.fileType === "application/pdf";
+  const isDocx = file.fileName.toLowerCase().endsWith(".docx");
+
+  const isExcel =
+    file.fileName.toLowerCase().endsWith(".xlsx") ||
+    file.fileName.toLowerCase().endsWith(".xls");
   return (
     <div className="h-[calc(100vh-8rem)] flex flex-col bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       {/* Toolbar */}
@@ -137,18 +145,16 @@ export function Viewer() {
                 className="max-w-full h-auto"
               />
             ) : isPDF ? (
-              <div className="w-full max-w-none p-0">
-                <PdfViewer fileUrl={file.dataUrl} />
-              </div>
+              <PdfViewer fileUrl={file.dataUrl} />
+            ) : isDocx ? (
+              <DocxViewer fileUrl={file.dataUrl} />
+            ) : isExcel ? (
+              <ExcelViewer fileUrl={file.dataUrl} />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-slate-500">
                 <AlertCircle className="h-16 w-16 mb-4 text-brand-400" />
                 <p className="text-lg font-medium text-slate-900 mb-2">
-                  Document Preview
-                </p>
-                <p className="text-sm text-center max-w-md">
-                  This file type ({file.fileName.split(".").pop()}) would be
-                  rendered using mammoth.js (DOCX) or xlsx (Excel).
+                  Unsupported file type
                 </p>
               </div>
             )}
